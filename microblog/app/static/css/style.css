@@ -1,0 +1,457 @@
+/* =====================================================================
+   Microblog про мікрогриби — власний стиль поверх Bootstrap
+   (підключається в base.html ПІСЛЯ Bootstrap, тому перекриває його)
+   ===================================================================== */
+
+
+/* ---------- 1. Палітра і шрифти ---------- */
+:root {
+  --mycelium:         #F2F4EE;   /* фон — грибниця */
+  --surface:          #FFFFFF;   /* поля вводу, форма поста */
+  --lichen:           #CCD6C1;   /* лінії й рамки — лишайник */
+  --lichen-soft:      #E3EADC;   /* легке підсвічування */
+  --moss:             #3F5A3C;   /* основний колір — мох */
+  --moss-dark:        #2E432C;
+  --spore:            #2B2620;   /* текст — спори */
+  --spore-soft:       #6B6358;   /* другорядний текст */
+  --chanterelle:      #E0A526;   /* акцент — лисичка (лайки, фокус) */
+  --chanterelle-soft: #FBF0D6;
+  --chanterelle-ink:  #855B0C;   /* темніший відтінок для тексту */
+  --amanita:          #B8322A;   /* видалення — мухомор */
+  --amanita-soft:     #F6E1DE;
+
+  --font-display: 'Alegreya', Georgia, serif;
+  --font-body: 'Golos Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Підміняємо змінні Bootstrap нашими кольорами */
+  --bs-body-bg: var(--mycelium);
+  --bs-body-color: var(--spore);
+  --bs-body-font-family: var(--font-body);
+  --bs-body-line-height: 1.55;
+  --bs-link-color-rgb: 63, 90, 60;
+  --bs-link-hover-color-rgb: 46, 67, 44;
+  --bs-border-color: var(--lichen);
+  --bs-secondary-color: var(--spore-soft);
+}
+
+
+/* ---------- 2. Типографіка ---------- */
+h1, h2, h3, .navbar-brand {
+  font-family: var(--font-display);
+}
+h1 {
+  font-weight: 700;
+  /* розмір плавно росте з шириною екрана: від 2rem до 2.75rem */
+  font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin-bottom: .5rem;
+}
+a { text-underline-offset: .18em; }
+
+/* Фірмова деталь: "нитка грибниці" під головним заголовком.
+   Малюнок — маленький SVG прямо в CSS. Додається класом class="mycelium" */
+.mycelium::after {
+  content: "";
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  height: 16px;
+  margin-top: .4rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 16'%3E%3Cpath d='M2 9c30-6 52 5 82 1s50-7 78-2 38 4 56 1M58 10c5 3 10 5 17 5M120 6c4-3 9-4 15-4M176 8c4 3 8 4 14 4' fill='none' stroke='%233F5A3C' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")
+              no-repeat left center / contain;
+}
+
+
+/* ---------- 3. Ширина сторінки ---------- */
+/* Одна вузька колонка — зручно читати стрічку */
+.nav-inner,
+.page {
+  max-width: 720px;
+}
+.page {
+  padding-top: 2rem;
+  padding-bottom: 4rem;
+}
+
+
+/* ---------- 4. Меню ---------- */
+.site-nav {
+  background: var(--moss);
+}
+.site-nav .navbar-brand {
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 500;
+  font-style: italic;
+}
+.brand-mark {
+  vertical-align: -3px;
+  margin-right: .4rem;
+}
+.site-nav .nav-link {
+  color: #D7E1CD;
+}
+.site-nav .nav-link:hover {
+  color: #fff;
+}
+/* Поточна сторінка — біла з "лисичковою" рискою знизу */
+.site-nav .nav-link.active {
+  color: #fff;
+  box-shadow: inset 0 -2px 0 var(--chanterelle);
+}
+
+
+/* ---------- 5. Заголовок сторінки ---------- */
+.page-head {
+  margin-bottom: 1.5rem;
+}
+.lede {
+  color: var(--spore-soft);
+  margin: 0;
+}
+
+
+/* ---------- 6. Повідомлення (flash) ---------- */
+.alert {
+  border-radius: .75rem;
+}
+.alert-info {
+  --bs-alert-bg: var(--lichen-soft);
+  --bs-alert-color: var(--moss-dark);
+  --bs-alert-border-color: var(--lichen);
+  --bs-alert-link-color: var(--moss-dark);
+}
+.alert-warning {
+  --bs-alert-bg: var(--chanterelle-soft);
+  --bs-alert-color: var(--chanterelle-ink);
+  --bs-alert-border-color: #EED9A6;
+}
+.alert-secondary {
+  --bs-alert-bg: #ECEAE4;
+  --bs-alert-color: var(--spore);
+  --bs-alert-border-color: #DAD5CB;
+}
+
+
+/* ---------- 7. Кнопки ---------- */
+.btn {
+  --bs-btn-padding-x: 1.1rem;
+  --bs-btn-border-radius: 999px;   /* "пігулка" */
+  --bs-btn-font-weight: 500;
+}
+.btn-sm {
+  --bs-btn-padding-x: .85rem;
+  --bs-btn-border-radius: 999px;
+}
+/* Головна кнопка — мох */
+.btn-primary {
+  --bs-btn-bg: var(--moss);
+  --bs-btn-border-color: var(--moss);
+  --bs-btn-hover-bg: var(--moss-dark);
+  --bs-btn-hover-border-color: var(--moss-dark);
+  --bs-btn-active-bg: var(--moss-dark);
+  --bs-btn-active-border-color: var(--moss-dark);
+  --bs-btn-disabled-bg: var(--moss);
+  --bs-btn-disabled-border-color: var(--moss);
+  --bs-btn-focus-shadow-rgb: 63, 90, 60;
+}
+/* Другорядна кнопка — лише контур */
+.btn-secondary {
+  --bs-btn-color: var(--moss);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--moss);
+  --bs-btn-hover-color: var(--moss-dark);
+  --bs-btn-hover-bg: var(--lichen-soft);
+  --bs-btn-hover-border-color: var(--moss-dark);
+  --bs-btn-active-color: var(--moss-dark);
+  --bs-btn-active-bg: var(--lichen);
+  --bs-btn-active-border-color: var(--moss-dark);
+  --bs-btn-focus-shadow-rgb: 63, 90, 60;
+}
+
+
+/* ---------- 8. Форми ---------- */
+.form-label {
+  font-size: .9rem;
+  font-weight: 500;
+  color: var(--spore-soft);
+  margin-bottom: .3rem;
+}
+.form-control {
+  background: var(--surface);
+  border-color: var(--lichen);
+  border-radius: .6rem;
+}
+.form-control:focus,
+.form-check-input:focus {
+  border-color: var(--moss);
+  box-shadow: 0 0 0 .2rem rgba(63, 90, 60, .18);
+}
+.form-check-input:checked {
+  background-color: var(--moss);
+  border-color: var(--moss);
+}
+
+/* Форма нового поста */
+.compose {
+  background: var(--surface);
+  border: 1px solid var(--lichen);
+  border-radius: 1rem;
+  padding: 1.25rem 1.25rem .5rem;
+  margin-bottom: 2rem;
+}
+.compose textarea {
+  min-height: 6.5rem;
+  resize: vertical;
+}
+.compose input[type="datetime-local"] {
+  max-width: 16rem;
+}
+.compose .btn {
+  margin-right: .5rem;
+}
+
+
+/* ---------- 9. Стрічка постів ---------- */
+.feed {
+  border-top: 1px solid var(--lichen);
+}
+.post {
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--lichen);
+}
+/* Рядок "X reposted" — вирівняний під текстом поста (48px аватарка + 12px проміжок) */
+.post-note {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .85rem;
+  color: var(--spore-soft);
+  margin: 0 0 .5rem 3.75rem;
+}
+.post-gone {
+  color: var(--spore-soft);
+  font-style: italic;
+  margin: 0 0 0 3.75rem;
+}
+.post-row {
+  display: flex;
+  gap: .75rem;
+}
+.post-avatar img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--lichen);
+}
+.post-main {
+  flex: 1;
+  min-width: 0;          /* щоб довгі слова не "розпирали" колонку */
+}
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .15rem .5rem;
+  font-size: .9rem;
+}
+.post-author {
+  font-weight: 600;
+  color: var(--spore);
+  text-decoration: none;
+}
+.post-author:hover {
+  text-decoration: underline;
+}
+.post-time {
+  color: var(--spore-soft);
+}
+.post-body {
+  margin: .25rem 0 .6rem;
+  font-size: 1.05rem;
+  white-space: pre-line;        /* зберігає переноси рядків з поста */
+  overflow-wrap: anywhere;      /* переносить дуже довгі слова/посилання */
+}
+
+/* Позначки стану: чернетка / відкладений / архів */
+.chip {
+  display: inline-block;
+  font-size: .75rem;
+  font-weight: 500;
+  padding: .05rem .55rem;
+  border-radius: 999px;
+}
+.chip-draft     { background: #E7E3DC;                color: var(--spore-soft); }
+.chip-scheduled { background: var(--chanterelle-soft); color: var(--chanterelle-ink); }
+.chip-archived  { background: var(--lichen-soft);      color: var(--moss-dark); }
+
+/* Кнопки під постом: тихі, підсвічуються при наведенні */
+.post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem;
+  margin-left: -.55rem;        /* щоб перша піктограма стала рівно під текстом */
+}
+.post-actions form {
+  display: inline;
+  margin: 0;
+}
+.post-owner {
+  display: flex;
+  gap: .25rem;
+  margin-left: auto;           /* кнопки автора — праворуч */
+}
+.post-action {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  padding: .25rem .6rem;
+  font-size: .875rem;
+  line-height: 1.4;
+  color: var(--spore-soft);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s, color .15s;
+}
+.post-action:hover {
+  background: var(--lichen-soft);
+  color: var(--spore);
+}
+.post-action.is-static,
+.post-action.is-static:hover {
+  background: none;
+  color: var(--spore-soft);
+  cursor: default;
+}
+.post-count {
+  font-variant-numeric: tabular-nums;   /* цифри однакової ширини */
+}
+/* Лайк — "лисичка" */
+.post-action.like:hover   { color: var(--chanterelle-ink); }
+.post-action.like.is-on   { background: var(--chanterelle-soft); color: var(--chanterelle-ink); }
+.post-action.like.is-on svg { color: var(--chanterelle); }
+/* Репост — "мох" */
+.post-action.repost.is-on { background: var(--lichen-soft); color: var(--moss); font-weight: 600; }
+/* Видалити — "мухомор" */
+.post-action.danger:hover { background: var(--amanita-soft); color: var(--amanita); }
+
+/* Порожня стрічка */
+.empty {
+  color: var(--spore-soft);
+  padding: 2rem 0;
+  margin: 0;
+}
+
+
+/* ---------- 10. Профіль ---------- */
+.profile {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+.profile-avatar {
+  flex-shrink: 0;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--lichen);
+}
+.profile-about {
+  font-size: 1.05rem;
+  margin: .5rem 0;
+}
+.profile-stats {
+  display: flex;
+  gap: 1.25rem;
+  margin: .25rem 0;
+}
+.profile-stats b {
+  font-variant-numeric: tabular-nums;
+}
+.profile-seen {
+  color: var(--spore-soft);
+  font-size: .875rem;
+  margin-bottom: .75rem;
+}
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.profile-actions form {
+  margin: 0;
+}
+
+
+/* ---------- 11. Пагінація і вкладки ---------- */
+.pagination {
+  --bs-pagination-color: var(--moss);
+  --bs-pagination-bg: var(--surface);
+  --bs-pagination-border-color: var(--lichen);
+  --bs-pagination-hover-color: var(--moss-dark);
+  --bs-pagination-hover-bg: var(--lichen-soft);
+  --bs-pagination-hover-border-color: var(--lichen);
+  --bs-pagination-focus-color: var(--moss-dark);
+  --bs-pagination-focus-bg: var(--lichen-soft);
+  --bs-pagination-focus-box-shadow: 0 0 0 .2rem rgba(63, 90, 60, .18);
+  --bs-pagination-disabled-color: #A9A397;
+  --bs-pagination-disabled-bg: transparent;
+  --bs-pagination-disabled-border-color: var(--lichen);
+  margin-top: 1.5rem;
+}
+.nav-tabs {
+  --bs-nav-link-color: var(--spore-soft);
+  --bs-nav-link-hover-color: var(--spore);
+  --bs-nav-tabs-border-color: var(--lichen);
+  --bs-nav-tabs-link-hover-border-color: var(--lichen-soft) var(--lichen-soft) var(--lichen);
+  --bs-nav-tabs-link-active-color: var(--moss-dark);
+  --bs-nav-tabs-link-active-bg: var(--mycelium);
+  --bs-nav-tabs-link-active-border-color: var(--lichen) var(--lichen) var(--mycelium);
+}
+
+
+/* ---------- 12. Доступність ---------- */
+/* Помітна рамка фокусу, коли ходиш сайтом клавішею Tab */
+:focus-visible,
+.btn:focus-visible,
+.post-action:focus-visible {
+  outline: 2px solid var(--chanterelle);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+/* Якщо в системі вимкнено анімації — вимикаємо й тут */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+  }
+}
+
+
+/* ---------- 13. Телефони ---------- */
+@media (max-width: 575.98px) {
+  .profile {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .profile-avatar {
+    width: 96px;
+    height: 96px;
+  }
+  .post-avatar img {
+    width: 40px;
+    height: 40px;
+  }
+  .post-note,
+  .post-gone {
+    margin-left: 3.25rem;
+  }
+}

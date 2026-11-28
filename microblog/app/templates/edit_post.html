@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import 'bootstrap_wtf.html' as wtf %}
+
+{% block content %}
+    <h1 class="mycelium">Edit post</h1>
+
+    {# Підказки залежно від стану поста #}
+    {% if post.status == 'draft' %}
+        <div class="alert alert-secondary">
+            This is a <b>draft</b>. "Publish" publishes it now, or at the time you choose.
+        </div>
+    {% elif post.is_scheduled() %}
+        <div class="alert alert-warning">
+            Scheduled for <b>{{ moment(post.timestamp).format('LLL') }}</b>.
+            Leave the time empty to keep it, or pick a time in the past to publish now.
+        </div>
+    {% endif %}
+
+    {{ wtf.quick_form(form) }}
+
+    <a href="{{ url_for('user', username=current_user.username) }}">Cancel</a>
+{% endblock %}

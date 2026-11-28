@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% import 'bootstrap_wtf.html' as wtf %}
+
+{% block content %}
+
+    {# ---------- Заголовок: на головній є форма, на Explore — ні ---------- #}
+    <header class="page-head">
+        {% if form %}
+            <h1 class="mycelium">Hi, {{ current_user.username }}</h1>
+            <p class="lede">Posts from you and the people you follow.</p>
+        {% else %}
+            <h1 class="mycelium">Explore</h1>
+            <p class="lede">Recent posts from everyone.</p>
+        {% endif %}
+    </header>
+
+    {# ---------- Форма нового поста ---------- #}
+    {% if form %}
+    <section class="compose" aria-label="New post">
+        {{ wtf.quick_form(form) }}
+    </section>
+    {% endif %}
+
+    {# ---------- Стрічка ---------- #}
+    <div class="feed">
+        {% for post in posts %}
+            {% include '_post.html' %}
+        {% else %}
+            {# Порожньо — підказуємо, що робити #}
+            <p class="empty">
+                No posts yet.
+                {% if form %}Write the first one above, or find people to follow in <a href="{{ url_for('explore') }}">Explore</a>.{% endif %}
+            </p>
+        {% endfor %}
+    </div>
+
+    {# ---------- Пагінація (лише якщо сторінок більше однієї) ---------- #}
+    {% if prev_url or next_url %}
+    <nav aria-label="Post navigation">
+        <ul class="pagination">
+            <li class="page-item{% if not prev_url %} disabled{% endif %}">
+                <a class="page-link" href="{{ prev_url }}">&larr; Newer posts</a>
+            </li>
+            <li class="page-item{% if not next_url %} disabled{% endif %}">
+                <a class="page-link" href="{{ next_url }}">Older posts &rarr;</a>
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+{% endblock %}

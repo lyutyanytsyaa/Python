@@ -1,0 +1,133 @@
+{# =====================================================================
+   Один пост у стрічці.
+   post — рядок стрічки (звичайний пост або РЕПОСТ)
+   p    — пост, чий вміст показуємо (для репосту — оригінал)
+   ===================================================================== #}
+{% set p = post.repost_of if post.repost_of else post %}
+
+<article class="post">
+
+  {# ---------- "anita reposted" над репостом ---------- #}
+  {% if post.repost_of %}
+  <p class="post-note">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/>
+      <path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>
+    </svg>
+    <span>
+      <a href="{{ url_for('user', username=post.author.username) }}">{{ post.author.username }}</a>
+      reposted {{ moment(post.timestamp).fromNow() }}
+    </span>
+  </p>
+  {% endif %}
+
+  {% if post.repost_of and not p.is_visible() %}
+    {# Оригінал прибрали в архів або в чернетки #}
+    <p class="post-gone">This post is no longer available.</p>
+  {% else %}
+  <div class="post-row">
+
+    {# ---------- Аватарка ---------- #}
+    {# 96px картинка показується як 48px — чіткіше на екранах з високою щільністю #}
+    <a class="post-avatar" href="{{ url_for('user', username=p.author.username) }}">
+      <img src="{{ p.author.avatar(96) }}" alt="{{ p.author.username }}" width="48" height="48">
+    </a>
+
+    <div class="post-main">
+
+      {# ---------- Автор, час, позначки ---------- #}
+      <div class="post-meta">
+        <a class="post-author" href="{{ url_for('user', username=p.author.username) }}">{{ p.author.username }}</a>
+        <span class="post-time">{{ moment(p.timestamp).fromNow() }}</span>
+        {% if p.edited_at %}<span class="post-time">(edited)</span>{% endif %}
+
+        {% if p.status == 'draft' %}
+          <span class="chip chip-draft">Draft</span>
+        {% elif p.status == 'archived' %}
+          <span class="chip chip-archived">Archived</span>
+        {% elif p.is_scheduled() %}
+          <span class="chip chip-scheduled">Scheduled for {{ moment(p.timestamp).format('LLL') }}</span>
+        {% endif %}
+      </div>
+
+      {# ---------- Текст ---------- #}
+      <p class="post-body">{{ p.body }}</p>
+
+      {# ---------- Кнопки ---------- #}
+      <div class="post-actions">
+
+        {% if p.is_visible() %}
+
+          {# ♥ Лайк: aria-pressed підказує екранним читалкам, увімкнено чи ні #}
+          {% set liked = current_user.has_liked(p) %}
+          <form action="{{ url_for('toggle_like', id=p.id) }}" method="post">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="post-action like{% if liked %} is-on{% endif %}"
+                    aria-pressed="{{ 'true' if liked else 'false' }}"
+                    aria-label="{{ 'Unlike' if liked else 'Like' }}">
+              {# Серце: заповнене, якщо лайкнуто #}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="{{ 'currentColor' if liked else 'none' }}"
+                   stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>
+              </svg>
+              <span class="post-count">{{ p.likes_count() }}</span>
+            </button>
+          </form>
+
+          {# 🔁 Репост (свій — лише лічильник) #}
+          {% if p.user_id != current_user.id %}
+            {% set reposted = current_user.has_reposted(p) %}
+            <form action="{{ url_for('toggle_repost', id=p.id) }}" method="post">
+              {{ action_form.hidden_tag() }}
+              <button type="submit" class="post-action repost{% if reposted %} is-on{% endif %}"
+                      aria-pressed="{{ 'true' if reposted else 'false' }}"
+                      aria-label="{{ 'Undo repost' if reposted else 'Repost' }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/>
+                  <path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>
+                </svg>
+                <span class="post-count">{{ p.reposts_count() }}</span>
+              </button>
+            </form>
+          {% else %}
+            <span class="post-action is-static" aria-label="Reposts">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/>
+                <path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>
+              </svg>
+              <span class="post-count">{{ p.reposts_count() }}</span>
+            </span>
+          {% endif %}
+        {% endif %}
+
+        {# Кнопки автора — праворуч, тільки для свого звичайного поста #}
+        {% if not post.repost_of and post.user_id == current_user.id %}
+        <div class="post-owner">
+          {% if post.status != 'archived' %}
+            <a class="post-action" href="{{ url_for('edit_post', id=post.id) }}">Edit</a>
+          {% endif %}
+
+          {% if post.status != 'draft' %}
+          <form action="{{ url_for('archive_post', id=post.id) }}" method="post">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="post-action">
+              {{ 'Unarchive' if post.status == 'archived' else 'Archive' }}
+            </button>
+          </form>
+          {% endif %}
+
+          <form action="{{ url_for('delete_post', id=post.id) }}" method="post"
+                onsubmit="return confirm('Delete this post forever?');">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="post-action danger">Delete</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</article>

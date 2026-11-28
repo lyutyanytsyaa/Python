@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <header class="page-head">
+        <h1 class="mycelium">My posts</h1>
+        <p class="lede">Only you can see these.</p>
+    </header>
+
+    {# ---------- Вкладки ---------- #}
+    <ul class="nav nav-tabs mb-3">
+        {% for k, label in [('drafts', 'Drafts'), ('scheduled', 'Scheduled'), ('archived', 'Archive')] %}
+        <li class="nav-item">
+            <a class="nav-link{% if k == kind %} active{% endif %}"
+               href="{{ url_for('my_posts', kind=k) }}">{{ label }}</a>
+        </li>
+        {% endfor %}
+    </ul>
+
+    {# ---------- Пости ---------- #}
+    <div class="feed">
+        {% for post in posts %}
+            {% include '_post.html' %}
+        {% else %}
+            {# Для кожної вкладки — своя підказка #}
+            <p class="empty">
+                {% if kind == 'drafts' %}No drafts. Use "Save as draft" when writing a post.
+                {% elif kind == 'scheduled' %}No scheduled posts. Pick a "Publish at" time when writing a post.
+                {% else %}The archive is empty.{% endif %}
+            </p>
+        {% endfor %}
+    </div>
+
+    {% if prev_url or next_url %}
+    <nav aria-label="Post navigation">
+        <ul class="pagination">
+            <li class="page-item{% if not prev_url %} disabled{% endif %}">
+                <a class="page-link" href="{{ prev_url }}">&larr; Newer</a>
+            </li>
+            <li class="page-item{% if not next_url %} disabled{% endif %}">
+                <a class="page-link" href="{{ next_url }}">Older &rarr;</a>
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+{% endblock %}

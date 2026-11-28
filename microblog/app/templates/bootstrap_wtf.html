@@ -1,0 +1,72 @@
+{# =====================================================================
+   Макроси для гарного виводу форм Flask-WTF у стилі Bootstrap.
+   Підключення в шаблоні:  {% import 'bootstrap_wtf.html' as wtf %}
+   ===================================================================== #}
+
+
+{# ---------- МАКРОС 1: одне поле форми ----------
+   field     — поле форми (напр. form.username)
+   autofocus — True, якщо курсор має одразу стати в це поле #}
+{% macro form_field(field, autofocus=False) %}
+
+  {# --- Галочка (BooleanField), напр. "Remember Me" --- #}
+  {%- if field.type == 'BooleanField' %}
+  <div class="form-check mb-3">
+    {{ field(class='form-check-input') }}
+    {{ field.label(class='form-check-label') }}
+  </div>
+
+  {# --- Кнопка (SubmitField) — синя --- #}
+  {%- elif field.type == 'SubmitField' %}
+
+        {# Кнопка "Save as draft" — сіра, решта — сині #}
+  {{ field(class='btn ' + ('btn-secondary' if field.name == 'draft' else 'btn-primary') + ' mb-3') }}
+
+  {# --- Усі інші поля: текст, пароль, email, багаторядкове --- #}
+  {%- else %}
+  <div class="mb-3">
+    {# Підпис поля #}
+    {{ field.label(class='form-label') }}
+
+    {# Саме поле: form-control — стиль Bootstrap;
+       якщо є помилки — додаємо is-invalid (червона рамка) #}
+    {% if autofocus %}
+      {{ field(class='form-control' + (' is-invalid' if field.errors else ''), autofocus=True) }}
+    {% else %}
+      {{ field(class='form-control' + (' is-invalid' if field.errors else '')) }}
+    {% endif %}
+
+    {# Тексти помилок під полем (червоним) #}
+    {%- for error in field.errors %}
+    <div class="invalid-feedback">{{ error }}</div>
+    {%- endfor %}
+  </div>
+  {%- endif %}
+
+{% endmacro %}
+
+
+{# ---------- МАКРОС 2: уся форма одним рядком ----------
+   form   — об'єкт форми
+   action — куди надсилати ("" = на ту саму адресу)
+   method — метод (post) #}
+{% macro quick_form(form, action="", method="post") %}
+<form action="{{ action }}" method="{{ method }}" novalidate>
+  {# Приховані поля, включно з CSRF-токеном #}
+  {{ form.hidden_tag() }}
+
+  {# namespace — "коробка" для змінної, яку можна міняти всередині циклу
+     (звичайні змінні Jinja в циклі змінити не можна) #}
+  {% set ns = namespace(first_field=true) %}
+
+  {# Проходимо по всіх полях форми #}
+  {%- for field in form %}
+    {# Приховані поля вже виведено вище — пропускаємо #}
+    {% if field.widget.input_type != 'hidden' -%}
+      {# Перше видиме поле отримує autofocus #}
+      {{ form_field(field, ns.first_field) }}
+      {% set ns.first_field = false %}
+    {%- endif %}
+  {%- endfor %}
+</form>
+{% endmacro %}
