@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .                      # зібрати з Dockerfile у цій папці
+    ports:
+      - "8000:5000"               # localhost:8000 → контейнер:5000
+    environment:
+      SECRET_KEY: ${SECRET_KEY}   # береться з .env
+      DATABASE_URL: sqlite:////data/app.db
+    volumes:
+      - microblog-data:/data      # база не зникне після перезапуску
+    restart: unless-stopped
+
+volumes:
+  microblog-data:

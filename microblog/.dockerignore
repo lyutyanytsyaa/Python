@@ -1,0 +1,11 @@
+# Не копіювати в образ
+venv/
+__pycache__/
+*.pyc
+.idea/
+app.db
+logs/
+.flaskenv
+.env
+.git/
+tests.py
